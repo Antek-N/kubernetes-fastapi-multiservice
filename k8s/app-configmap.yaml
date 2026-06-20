@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  PROCESSOR_URL: "http://processor-service:8000"
+  STORAGE_URL: "http://storage-service:8000"

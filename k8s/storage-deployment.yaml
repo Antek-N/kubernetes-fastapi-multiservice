@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storage-app
+  template:
+    metadata:
+      labels:
+        app: storage-app
+    spec:
+      containers:
+        - name: storage-container
+          image: storage-app:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: local-storage-volume
+              mountPath: /app/data
+      volumes:
+        - name: local-storage-volume
+          hostPath:
+            path: /tmp/k8s-fastapi-data
+            type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage-service
+spec:
+  selector:
+    app: storage-app
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000

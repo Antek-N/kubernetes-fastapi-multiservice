@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: processor-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: processor-app
+  template:
+    metadata:
+      labels:
+        app: processor-app
+    spec:
+      containers:
+        - name: processor-container
+          image: processor-app:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          env:
+            - name: STORAGE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: STORAGE_URL
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: processor-service
+spec:
+  selector:
+    app: processor-app
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
